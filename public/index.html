@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EarthPulse // Live Global Telemetry Mashup HUD</title>
+  <link rel="stylesheet" href="/css/styles.css?v=6" />
+</head>
+<body>
+  <div class="hud-shell">
+    <!-- Top Mission Control Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="pulse-dot"></span>
+        <div>
+          <h1>EARTH<span>PULSE</span></h1>
+          <p class="subtitle">LIVE REAL-WORLD TELEMETRY MASHUP</p>
+        </div>
+      </div>
+
+      <div class="top-metrics">
+        <div class="metric-pill">
+          <span class="label">UTC CLOCK</span>
+          <span class="value mono" id="utc-clock">--:--:-- UTC</span>
+        </div>
+        <div class="metric-pill">
+          <span class="label">24H QUAKES</span>
+          <span class="value mono accent-amber" id="top-quake-count">--</span>
+        </div>
+        <div class="metric-pill">
+          <span class="label">ISS SPEED</span>
+          <span class="value mono accent-cyan" id="top-iss-speed">-- km/h</span>
+        </div>
+        <div class="metric-pill">
+          <span class="label">SOLAR Kp</span>
+          <span class="value mono accent-emerald" id="top-kp-index">--</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-audio" class="hud-btn" title="Toggle Web Audio Sonification">
+          <span class="btn-dot"></span> SONAR: OFF
+        </button>
+        <button id="btn-lock-iss" class="hud-btn hud-btn-primary">LOCK ISS</button>
+        <button id="btn-max-quake" class="hud-btn hud-btn-warn">MAX QUAKE</button>
+        <button id="btn-autorotate" class="hud-btn active">SPIN: ON</button>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Viewport -->
+    <main class="main-grid">
+      <!-- Left Panel: Live Seismic Feed -->
+      <aside class="panel panel-left">
+        <div class="panel-header">
+          <h2>SEISMIC PULSE <span class="badge badge-amber">USGS LIVE</span></h2>
+          <span class="mono muted" id="quake-sig-summary">M4.5+: --</span>
+        </div>
+        <div class="filter-row">
+          <label class="mono small">MIN MAG: <strong id="min-mag-label">1.0</strong></label>
+          <input type="range" id="min-mag-slider" min="0" max="6" step="0.5" value="1" />
+        </div>
+        <div id="quake-list" class="feed-list">
+          <div class="loading-row">Connecting to USGS seismic feed...</div>
+        </div>
+      </aside>
+
+      <!-- Center: Interactive 3D Globe Stage -->
+      <section class="globe-stage">
+        <canvas id="globe-canvas"></canvas>
+
+        <!-- Floating Layer Controls -->
+        <div class="layer-bar">
+          <button class="layer-chip active" data-layer="quakes">SEISMIC</button>
+          <button class="layer-chip active" data-layer="iss">ISS ORBIT</button>
+          <button class="layer-chip active" data-layer="terminator">DAY/NIGHT</button>
+          <button class="layer-chip active" data-layer="hubs">HUBS</button>
+        </div>
+
+        <!-- Floating Coordinate & Instruction Hint -->
+        <div class="globe-hint mono">
+          DRAG TO ORBIT · SCROLL TO ZOOM · CLICK EARTH FOR LIVE WEATHER PROBE
+        </div>
+      </section>
+
+      <!-- Right Panel: Waypoint Inspector + ISS Orbit + Space Weather + Click Weather Probe -->
+      <aside class="panel panel-right">
+        <!-- Auto-Selected Waypoint Info Window -->
+        <div id="waypoint-card" class="card card-waypoint hidden">
+          <div class="panel-header">
+            <h2 id="wp-title">WAYPOINT <span id="wp-badge" class="badge badge-emerald">LOCKED</span></h2>
+            <button id="btn-close-wp" class="icon-close" title="Close waypoint info">&times;</button>
+          </div>
+          <div id="wp-body" class="probe-body"></div>
+        </div>
+
+        <!-- ISS Telemetry Card -->
+        <div class="card">
+          <div class="panel-header">
+            <h2>ISS ORBITAL HUD <span class="badge badge-cyan">LIVE</span></h2>
+            <span class="mono small" id="iss-vis">--</span>
+          </div>
+          <div class="telemetry-grid">
+            <div class="kv">
+              <span class="k">LATITUDE</span>
+              <span class="v mono" id="iss-lat">--</span>
+            </div>
+            <div class="kv">
+              <span class="k">LONGITUDE</span>
+              <span class="v mono" id="iss-lon">--</span>
+            </div>
+            <div class="kv">
+              <span class="k">ALTITUDE</span>
+              <span class="v mono" id="iss-alt">-- km</span>
+            </div>
+            <div class="kv">
+              <span class="k">FOOTPRINT</span>
+              <span class="v mono" id="iss-footprint">-- km</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- NOAA Space Weather Card -->
+        <div class="card">
+          <div class="panel-header">
+            <h2>SPACE WEATHER <span class="badge badge-emerald">NOAA</span></h2>
+            <span class="mono small" id="kp-scale">G0</span>
+          </div>
+          <div class="space-row">
+            <div>
+              <div class="kp-big mono" id="kp-big">--</div>
+              <div class="muted small" id="kp-label">Loading magnetosphere...</div>
+            </div>
+            <div class="kp-meta mono small">
+              <div>AURORA EDGE</div>
+              <div class="accent-emerald" id="aurora-lat">--° N/S</div>
+            </div>
+          </div>
+          <div id="kp-bars" class="kp-bars" aria-label="Recent Planetary Kp History"></div>
+        </div>
+
+        <!-- Live Click-to-Probe Atmospheric Weather Card -->
+        <div class="card card-probe">
+          <div class="panel-header">
+            <h2>SURFACE PROBE <span class="badge badge-purple">OPEN-METEO</span></h2>
+            <span class="mono small" id="probe-coords">CLICK GLOBE</span>
+          </div>
+          <div id="probe-body" class="probe-body">
+            <p class="muted small">
+              Click any point on the 3D globe (or a major city hub) to deploy an atmospheric probe and fetch real-time temperature, wind, and humidity.
+            </p>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Bottom Live Event Ticker -->
+    <footer class="ticker-bar">
+      <span class="ticker-tag">LIVE WIRE</span>
+      <div class="ticker-track">
+        <div class="ticker-content mono" id="live-ticker">
+          Initializing real-world telemetry streams (USGS Earthquakes · ISS Orbit · NOAA Space Weather · Open-Meteo)...
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/js/app.js?v=15"></script>
+</body>
+</html>
