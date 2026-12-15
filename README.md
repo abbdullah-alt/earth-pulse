@@ -96,9 +96,3 @@ earth-pulse/
 - `GET /api/iss` — Live ISS position, telemetry & 90s rolling trail (4s TTL cache)
 - `GET /api/space-weather` — Live NOAA Planetary K-index & storm classification (3m TTL cache)
 - `GET /api/weather?lat=<lat>&lon=<lon>` — Live Open-Meteo weather, timezone offset & reverse-geocoded area name (2m TTL cache)
-
----
-
-## 📄 License
-
-MIT © [abbdullah-alt](https://github.com/abbdullah-alt)
