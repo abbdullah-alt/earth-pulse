@@ -1,0 +1,27 @@
+{
+  "name": "earth-pulse",
+  "version": "1.0.0",
+  "description": "Live Real-World Mashup HUD — Real-time 3D interactive globe fusing USGS earthquakes, ISS orbital telemetry, NOAA space weather, and Open-Meteo global weather with Web Audio sonification.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs"
+  },
+  "keywords": [
+    "earth",
+    "live-data",
+    "iss-tracker",
+    "earthquakes",
+    "space-weather",
+    "globe",
+    "canvas",
+    "visualization",
+    "hud",
+    "sonification"
+  ],
+  "author": "abbdullah-alt",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
